@@ -66,19 +66,19 @@
       "slug": "kitulgala-adventures",
       "name": "More Adventures",
       "short": "More",
-      "kicker": "Zip line · Trekking · Caves · Cycling",
-      "image": "zip-lining",
-      "seoTitle": "Things to Do in Kitulgala | Zip Lining, Jungle Trekking, Belilena Cave & Cycling",
-      "metaDescription": "More things to do in Kitulgala, Sri Lanka: a 200 m jungle zip line, Makandawa rainforest trekking, the Belilena prehistoric cave hike and cycling tours. Book on WhatsApp.",
+      "kicker": "Trekking · Caves · Cycling",
+      "image": "jungle-trekking",
+      "seoTitle": "Things to Do in Kitulgala | Jungle Trekking, Belilena Cave & Cycling",
+      "metaDescription": "More things to do in Kitulgala, Sri Lanka: Makandawa rainforest trekking, the Belilena prehistoric cave hike and cycling tours. Book on WhatsApp.",
       "h1": "More Things to Do in Kitulgala",
-      "intro": "Kitulgala has more than rapids. Fly over the jungle on a 200 m zip line, walk through the Makandawa rainforest, hike to Belilena, one of Sri Lanka's oldest prehistoric caves, or cycle the village roads along the Kelani River.",
+      "intro": "Kitulgala has more than rapids. Walk through the Makandawa rainforest, hike to Belilena, one of Sri Lanka's oldest prehistoric caves, or cycle the village roads along the Kelani River.",
       "body": [
         "These activities are good for families, for a slower afternoon after rafting, or for travellers who want to see the forest without going in the water. Many guests combine one of them with a rafting or canyoning trip on the same day.",
         "Tell us on WhatsApp what you'd like to combine and we'll suggest a day plan that fits your group."
       ],
       "faqs": [
-        { "q": "Can I combine activities on the same day?", "a": "Yes. Rafting in the morning with zip lining, trekking or canyoning in the afternoon is a popular day. Message us and we'll plan the timings." },
-        { "q": "Are these activities suitable for children?", "a": "The zip line, Belilena hike and easy jungle walks suit most children. Check each activity's minimum age, or ask us on WhatsApp." }
+        { "q": "Can I combine activities on the same day?", "a": "Yes. Rafting in the morning with trekking, cycling or canyoning in the afternoon is a popular day. Message us and we'll plan the timings." },
+        { "q": "Are these activities suitable for children?", "a": "The Belilena hike and easy jungle walks suit most children. Check each activity's minimum age, or ask us on WhatsApp." }
       ]
     }
   ],
@@ -272,30 +272,6 @@
       "included": ["Certified rope guides", "Harness, helmet & gloves", "All ropes & technical gear", "Training session"],
       "bring": ["Clothes you don't mind getting wet", "Closed shoes with grip", "Towel & change of clothes", "Water"],
       "steps": [["Hike in", "Rainforest walk to Kataran Ella."], ["Train", "Harness fitting and rope practice."], ["Abseil", "Step down the tiers beside the water."], ["Return", "Swim stop, then back to base."]]
-    },
-    {
-      "slug": "zip-lining-kitulgala",
-      "category": "kitulgala-adventures",
-      "name": "Zip Lining (200 m)",
-      "short": "Zip Lining",
-      "card": "Fly 200 metres over the jungle on a steel cable. Short, fast and unforgettable.",
-      "seoTitle": "Zip Lining in Kitulgala | 200 m Jungle Zip Line, Sri Lanka",
-      "metaDescription": "Fly 200 m over the rainforest on Kitulgala's jungle zip line in Sri Lanka. Harness, helmet and trained staff included. Great for families. Book on WhatsApp.",
-      "image": "zip-lining",
-      "alt": "Rider in harness flying along a zip line high above a jungle river valley",
-      "duration": "≈ 30 – 45 mins",
-      "minAge": 8,
-      "level": "All levels",
-      "priceLKR": null,
-      "priceUSD": null,
-      "about": [
-        "Clip in, step off and fly 200 metres over the Kitulgala jungle. Our zip line is the quickest adrenaline hit in the valley, with treetop views over the rainforest and a big rush of speed.",
-        "It's great for families and younger adventurers, and easy to add before or after rafting or canyoning."
-      ],
-      "highlights": ["200 m of cable", "Treetop jungle views", "Great for families", "Easy add-on to any activity"],
-      "included": ["Trained zip line staff", "Harness, helmet & trolley", "Safety briefing"],
-      "bring": ["Comfortable clothes", "Closed shoes", "A camera strap or pocket with a zip"],
-      "steps": [["Briefing", "Harness fitting and quick safety talk."], ["Launch", "Walk up to the launch platform."], ["Fly", "200 m over the jungle."], ["Land", "Unclip at the landing platform."]]
     },
     {
       "slug": "jungle-trekking-makandawa",

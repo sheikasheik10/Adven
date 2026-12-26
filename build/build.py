@@ -119,7 +119,7 @@ def business_schema():
         "@type": ["SportsActivityLocation", "TouristAttraction"],
         "@id": BIZ_ID,
         "name": site["name"],
-        "description": "Adventure company in Kitulgala, Sri Lanka, offering white water rafting, canyoning, waterfall abseiling, zip lining, jungle trekking, the Belilena cave hike and cycling.",
+        "description": "Adventure company in Kitulgala, Sri Lanka, offering white water rafting, canyoning, waterfall abseiling, jungle trekking, the Belilena cave hike and cycling.",
         "url": DOMAIN + "/",
         "logo": f"{DOMAIN}/assets/favicon.svg",
         "image": [f"{DOMAIN}/assets/og/hero-river.jpg", f"{DOMAIN}/assets/og/rafting-5km.jpg"],
@@ -437,7 +437,7 @@ def build_home():
     cards = "".join(card(a, i) for i, a in enumerate(ACTS))
     hero_book = book_btn("Book on WhatsApp", cls="btn btn--wa btn--lg btn--magnet")
     hero_cats = "".join(f'<li><a href="{cat_url(c)}"><span class="vhero__num">0{i+1}</span><b>{e(c["name"])}</b><small>{len(acts_in(c["slug"]))} options</small></a></li>' for i, c in enumerate(CATS))
-    marquee_words = ["White Water Rafting", "Canyoning", "Waterfall Abseiling", "Zip Lining", "Jungle Trekking", "Belilena Cave", "Cycling"]
+    marquee_words = ["White Water Rafting", "Canyoning", "Waterfall Abseiling", "Jungle Trekking", "Belilena Cave", "Cycling"]
     mq = "".join(f'<span class="marquee__item">{w}</span>' for w in marquee_words) * 2
     guides = "".join(guide_card(g, i) for i, g in enumerate(guides_data["guides"][:3]))
 
@@ -464,7 +464,7 @@ def build_home():
 
 <section class="section" id="activities"><div class="glow glow--gold" style="left:-30vw;top:0"></div><div class="container rel">
   <div class="section-head section-head--split">
-    <div><span class="kicker">Everything on offer</span><h2 class="h-xl" data-split>12 adventures. <span class="gold">One valley.</span></h2></div>
+    <div><span class="kicker">Everything on offer</span><h2 class="h-xl" data-split>{len(ACTS)} adventures. <span class="gold">One valley.</span></h2></div>
     <p class="lead" data-reveal>Every activity happens in Kitulgala, Sri Lanka's adventure capital. Each one is led by trained guides with all safety gear included. Tap <b>Book</b> and finish in WhatsApp.</p>
   </div>
   {filters("home-grid")}
@@ -473,7 +473,7 @@ def build_home():
 
 <section class="section--tight"><div class="container">
   <div class="stat-row" data-reveal>
-    <div class="stat"><b data-count="12">12</b><span>adventures in one valley</span></div>
+    <div class="stat"><b data-count="{len(ACTS)}">{len(ACTS)}</b><span>adventures in one valley</span></div>
     <div class="stat"><b data-count="10" data-suffix=" km">10 km</b><span>of Kelani white water</span></div>
     <div class="stat"><b data-count="3">3</b><span>waterfalls to abseil</span></div>
     <div class="stat"><b data-count="1" data-suffix=" tap">1 tap</b><span>to book on WhatsApp</span></div>
@@ -504,7 +504,7 @@ def build_home():
                 {"@type": "WebSite", "@id": f"{DOMAIN}/#website", "url": DOMAIN + "/", "name": site["name"], "publisher": {"@id": BIZ_ID}, "inLanguage": "en"},
                 faq_schema(faqs[:6]))
     page("/", "Canyoning Sri Lanka | White Water Rafting, Canyoning & Abseiling in Kitulgala",
-         "White water rafting, canyoning, waterfall abseiling, zip lining and jungle trekking in Kitulgala, Sri Lanka. Book in one tap on WhatsApp.",
+         "White water rafting, canyoning, waterfall abseiling and jungle trekking in Kitulgala, Sri Lanka. Book in one tap on WhatsApp.",
          body, "/", schema=schema, extra='<link rel="preload" as="image" href="/assets/img/hero-video-poster-1600.webp" fetchpriority="high">')
 
 def build_activities():
@@ -517,7 +517,7 @@ def build_activities():
     cards = "".join(card(a, i) for i, a in enumerate(ACTS))
     body = page_hero("watagala-canyoning", "Canyoners in a rainforest gorge in Sri Lanka", "Adventure", [("Home", "/"), ("Activities", "/activities/")],
                      "Things to do in <span class='gold'>Kitulgala.</span>",
-                     "White water rafting, canyoning, waterfall abseiling, zip lining, jungle trekking, a prehistoric cave hike and cycling. Twelve adventures, one valley, all bookable on WhatsApp.",
+                     "White water rafting, canyoning, waterfall abseiling, jungle trekking, a prehistoric cave hike and cycling. Eleven adventures, one valley, all bookable on WhatsApp.",
                      book_btn("Book on WhatsApp", cls="btn btn--wa btn--lg"), short_=True)
     body += f"""<section class="section"><div class="container"><div class="cat-grid">{tiles}</div></div></section>
 <section class="section bg-2"><div class="container">
@@ -528,7 +528,7 @@ def build_activities():
     schema = ld(business_schema(), crumbs_schema([("Home", "/"), ("Activities", "/activities/")]),
                 {"@type": "ItemList", "name": "Adventure activities in Kitulgala", "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": DOMAIN + act_url(a), "name": a["name"]} for i, a in enumerate(ACTS)]})
     page("/activities/", "Things to Do in Kitulgala | All Adventure Activities | Canyoning Sri Lanka",
-         "Things to do in Kitulgala, Sri Lanka: white water rafting, canyoning, waterfall abseiling, zip lining, jungle trekking, Belilena hike and cycling.",
+         "Things to do in Kitulgala, Sri Lanka: white water rafting, canyoning, waterfall abseiling, jungle trekking, Belilena hike and cycling.",
          body, "/activities/", og_img="watagala-canyoning", schema=schema, preload_img="watagala-canyoning")
 
 def build_category(c):
@@ -654,7 +654,7 @@ def build_about():
   <p>The surrounding Kitulgala and Makandawa forests are lowland rainforest, home to many of Sri Lanka's endemic birds. Nearby Belilena cave is one of the most important prehistoric sites in South Asia.</p></div></div>
   <div class="stat-row" data-reveal>
     <div class="stat"><b data-count="87" data-suffix=" km">87 km</b><span>from Colombo</span></div>
-    <div class="stat"><b data-count="12">12</b><span>adventures</span></div>
+    <div class="stat"><b data-count="{len(ACTS)}">{len(ACTS)}</b><span>adventures</span></div>
     <div class="stat"><b data-count="3">3</b><span>waterfalls to abseil</span></div>
     <div class="stat"><b data-count="4">4</b><span>adventure categories</span></div>
   </div>
@@ -719,7 +719,7 @@ Sitemap: {DOMAIN}/sitemap.xml
     lines = [f"# {site['name']}", "",
              f"> {site['name']} ({HOST}) is an adventure company in Kitulgala, Sri Lanka, on the Kelani River about 87 km (2.5–3 hours) from Colombo. "
              "It offers white water rafting (5 km and 10 km), canyoning (Normal, Marvel and Watagala), waterfall abseiling (Sandun Ella, Mannakathi Ella, Kataran Ella), "
-             "a 200 m zip line, Makandawa jungle trekking, the Belilena cave hike and cycling. All bookings are made through the business WhatsApp "
+             "Makandawa jungle trekking, the Belilena cave hike and cycling. All bookings are made through the business WhatsApp "
              f"(https://wa.me/{site['whatsapp']}). There is no online payment.", "",
              "## Activities"]
     for c in CATS:
@@ -744,6 +744,9 @@ Sitemap: {DOMAIN}/sitemap.xml
         d.polygon(((90, 102), (110, 132), (70, 132)), fill="#e8b04a")
         im.save(OUT / "assets" / "apple-touch-icon.png")
     except Exception as ex: print("  ! touch icon:", ex)
+
+    # Pages that were removed: send old links somewhere useful
+    (OUT / "_redirects").write_text("/kitulgala-adventures/zip-lining-kitulgala/* /kitulgala-adventures/ 301\n", encoding="utf-8")
 
     # Cloudflare Pages / Netlify headers: long cache for assets, security headers everywhere
     (OUT / "_headers").write_text("""/*
