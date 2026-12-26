@@ -21,7 +21,6 @@ RAW = ROOT / "source-images"          # original full-size PNG/JPG files live he
 site = json.loads((SRC / "site.json").read_text(encoding="utf-8"))
 data = json.loads((SRC / "activities.json").read_text(encoding="utf-8"))
 guides_data = json.loads((SRC / "guides.json").read_text(encoding="utf-8"))
-faqs = json.loads((SRC / "faqs.json").read_text(encoding="utf-8"))["faqs"]
 
 CATS = data["categories"]
 ACTS = data["activities"]
@@ -252,7 +251,7 @@ def footer():
         {email}
         <li><a href="{e(MAPS_URL)}" target="_blank" rel="noopener">Google Maps</a></li>
         <li><a href="/about/#reviews">Google reviews</a></li>
-        <li><a href="/about/#faq">FAQs &amp; safety</a></li>
+        <li><a href="/about/#safety">Safety</a></li>
         <li><a href="/guides/">Meet the guides</a></li>
       </ul></div>
     </div>
@@ -336,7 +335,7 @@ def filters(grid_id):
     btns += "".join(f'<button class="filter" data-filter="{c["slug"]}" aria-pressed="false">{e(c["name"])}<b>{len(acts_in(c["slug"]))}</b></button>' for c in CATS)
     return f'<div class="filters" data-filters="#{grid_id}" role="group" aria-label="Filter activities">{btns}</div>'
 
-def faq_block(qs, heading="Questions, answered", kicker="FAQ", id_="faq"):
+def faq_block(qs, heading, kicker="FAQ", id_="faq"):
     items = "".join(f'<details data-reveal><summary>{e(q["q"])}<i></i></summary><div class="answer">{e(q["a"])}</div></details>' for q in qs)
     return f"""<section class="section" id="{id_}"><div class="container">
   <div class="section-head"><span class="kicker">{kicker}</span><h2 class="h-xl" data-split>{heading}</h2></div>
@@ -526,12 +525,10 @@ def build_home():
 
 {reviews_block()}
 {location_block()}
-{faq_block(faqs[:6])}
 {cta_band()}
 """
     schema = ld(business_schema(),
-                {"@type": "WebSite", "@id": f"{DOMAIN}/#website", "url": DOMAIN + "/", "name": site["name"], "publisher": {"@id": BIZ_ID}, "inLanguage": "en"},
-                faq_schema(faqs[:6]))
+                {"@type": "WebSite", "@id": f"{DOMAIN}/#website", "url": DOMAIN + "/", "name": site["name"], "publisher": {"@id": BIZ_ID}, "inLanguage": "en"})
     page("/", "Canyoning Sri Lanka | White Water Rafting, Canyoning & Abseiling in Kitulgala",
          "White water rafting, canyoning, waterfall abseiling and jungle trekking in Kitulgala, Sri Lanka. Book in one tap on WhatsApp.",
          body, "/", schema=schema, extra=f'<link rel="preload" as="image" href="/assets/img/{poster}" fetchpriority="high">')
@@ -698,12 +695,11 @@ def build_about():
 </div></section>
 {reviews_block()}
 {location_block()}
-{faq_block(faqs)}
 {cta_band("kataran-ella")}"""
-    schema = ld(business_schema(), crumbs_schema([("Home", "/"), ("About", "/about/")]), faq_schema(faqs),
+    schema = ld(business_schema(), crumbs_schema([("Home", "/"), ("About", "/about/")]),
                 {"@type": "AboutPage", "url": DOMAIN + "/about/", "name": "About Kitulgala & Canyoning Sri Lanka", "about": {"@id": BIZ_ID}})
-    page("/about/", "About Kitulgala | Location, Safety & FAQs | Canyoning Sri Lanka",
-         "How to get to Kitulgala from Colombo, Kandy and Nuwara Eliya, our safety standards, and answers to common questions about rafting, canyoning and abseiling in Sri Lanka.",
+    page("/about/", "About Kitulgala | Location & Safety | Canyoning Sri Lanka",
+         "How to get to Kitulgala from Colombo, Kandy and Nuwara Eliya, and how we keep every rafting, canyoning and abseiling trip in Sri Lanka safe.",
          body, "/about/", schema=schema, preload_img="hero-river")
 
 def build_404():
@@ -758,8 +754,8 @@ Sitemap: {DOMAIN}/sitemap.xml
             price = f"LKR {a['priceLKR']:,} per person" if a.get("priceLKR") else "price on request via WhatsApp"
             lines.append(f"- [{a['name']}]({DOMAIN}{act_url(a)}): {a['card']} Duration {a['duration']}; minimum age {a['minAge']}+; level {a['level']}; {price}.")
         lines.append("")
-    lines += ["## Visiting", f"- [About Kitulgala, safety & FAQs]({DOMAIN}/about/)", f"- [Guides]({DOMAIN}/guides/)", f"- [Gallery]({DOMAIN}/gallery/)", "",
-              "## Getting there"] + [f"- From {d['from']}: {d['km']} km, {d['time']} ({d['route']})" for d in site["distances"]] + ["", "## FAQ"] + [f"- **{q['q']}** {q['a']}" for q in faqs]
+    lines += ["## Visiting", f"- [About Kitulgala & safety]({DOMAIN}/about/)", f"- [Guides]({DOMAIN}/guides/)", f"- [Gallery]({DOMAIN}/gallery/)", "",
+              "## Getting there"] + [f"- From {d['from']}: {d['km']} km, {d['time']} ({d['route']})" for d in site["distances"]]
     (OUT / "llms.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     (OUT / "site.webmanifest").write_text(json.dumps({"name": site["name"], "short_name": "Canyoning SL", "start_url": "/", "display": "standalone",

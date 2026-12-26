@@ -7,7 +7,7 @@ A static website for an adventure company in Kitulgala. The home page opens with
 | Path | What it is |
 |---|---|
 | `site/` | **The website.** Deploy this folder. |
-| `build/content/*.json` | All text, activities, prices, guides and FAQs. Edit these files. |
+| `build/content/*.json` | All text, activities, prices, guides and the questions on each trip page. Edit these files. |
 | `build/build.py` | Regenerates every page in `site/` from the content files. |
 | `functions/api/reviews.js` | Fetches live Google reviews (runs on Cloudflare only). |
 | `source-images/` | Full-size original photos. The build makes WebP versions from them. |
@@ -50,7 +50,7 @@ Phones get the 720p file and desktops the 1080p file. The video pauses when scro
 3. **Duration, minimum age and level** for every activity. The current values are reasonable estimates.
 4. **Guides**: real names, roles, qualifications and photos in `guides.json`. Put photos in `site/assets/img/guides/` and set `"placeholder": false`.
 5. **Real photos**: the current images are AI-generated placeholders. Replace them with the client's own action photos, which are better for trust and for Google Images.
-6. **Opening hours, social links, FAQ answers**.
+6. **Opening hours, social links, trip page questions**.
 
 ## Deploy (Option A: free)
 
@@ -70,7 +70,7 @@ Never put the key in this repo. Google returns at most five reviews, picked by r
 ## SEO already built in
 
 - One page per activity and per category, each with its own keyword-focused title, description, H1 and copy. Example targets: "white water rafting Kitulgala", "canyoning Sri Lanka", "Sandun Ella abseiling", "things to do in Kitulgala".
-- Schema.org structured data on every page: `SportsActivityLocation` / `TouristAttraction` with geo coordinates, `TouristTrip` per activity (adds `Offer` once prices are set), `BreadcrumbList`, `FAQPage` and `ItemList`.
+- Schema.org structured data on every page: `SportsActivityLocation` / `TouristAttraction` with geo coordinates, `TouristTrip` per activity (adds `Offer` once prices are set), `BreadcrumbList`, `FAQPage` (trip pages) and `ItemList`.
 - `sitemap.xml`, plus a `robots.txt` that explicitly welcomes Google and AI crawlers (GPTBot, ClaudeBot, PerplexityBot, Google-Extended).
 - `llms.txt`: a plain-language summary that AI assistants read when answering "best rafting in Sri Lanka"-type questions.
 - Open Graph images for WhatsApp and Facebook previews, geo meta tags, and fast WebP images with lazy loading.
