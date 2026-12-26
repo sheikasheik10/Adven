@@ -27,7 +27,7 @@ To replace a photo, drop `name.png` or `name.jpg` into `source-images/` (or `sit
 
 Two videos are kept side by side. Choose one with `heroVideo` in `build/content/site.json`, then rebuild:
 
-- `waterfall`: clips from "World's Highest Commercially Rafted Waterfall" (film by teamsupertramp; Tutea Falls, New Zealand; rafts by River Rats). **Needs the owner's written permission before it goes live.**
+- `waterfall`: clips from "World's Highest Commercially Rafted Waterfall" (film by teamsupertramp; Tutea Falls, New Zealand; rafts by River Rats). Published on 27 December 2026 on the client's go-ahead. Keep the film owner's written permission on file.
 - `rapids`: the original stock clip, described below.
 
 The `rapids` clip is a free Pexels stock video ("Exciting River Rafting Adventure in Rapids" by Dilson Rodríguez, Pexels licence: free for commercial use, credit optional). The original is in `source-video/`. **Replace it with the client's own Kitulgala footage before launch.** Don't use clips downloaded from YouTube unless the client owns them or has written permission.
