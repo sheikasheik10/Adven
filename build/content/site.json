@@ -36,6 +36,13 @@
     "country": "LK",
     "countryName": "Sri Lanka"
   },
+  "heroVideo": "waterfall",
+  "_heroVideo_help": "Which video the home page shows. Change to \"rapids\" for the original one, then rebuild.",
+  "heroVideos": {
+    "waterfall": { "desktop": "hero-waterfall-lg.mp4", "phone": "hero-waterfall-sm.mp4", "poster": "hero-waterfall-poster" },
+    "rapids": { "desktop": "hero-1080.mp4", "phone": "hero-720.mp4", "poster": "hero-video-poster" }
+  },
+
   "openingHours": "Mo-Su 00:00-23:59",
   "openingHoursDisplay": "Open 24 hours, every day",
   "_openingHours_TODO": "Taken from the Google listing on 27 December 2026. Keep the two the same.",
