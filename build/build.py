@@ -69,6 +69,14 @@ def process_images():
 
 DIMS = process_images()
 
+def menu_thumb(name):
+    """Small 4:3 crop for the phone menu tiles."""
+    from PIL import Image, ImageOps
+    out, src = IMG / f"{name}-menu.webp", next(f for f in RAW.iterdir() if f.stem == name)
+    if not out.exists() or out.stat().st_mtime < src.stat().st_mtime:
+        ImageOps.fit(Image.open(src).convert("RGB"), (480, 360), Image.LANCZOS, centering=(.5, .55)).save(out, "WEBP", quality=74, method=6)
+    return out.name
+
 def img(name, alt, sizes="(max-width: 640px) 100vw, (max-width: 1040px) 50vw, 33vw", cls="", eager=False):
     if name not in DIMS:
         print(f"  ! missing image '{name}' (add source-images/{name}.png)")
@@ -92,6 +100,7 @@ I = {
  "prev": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>',
  "next": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
  "logo": '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true"><path d="M24 4.5 45 42H3z"/><path d="M24 15.5 37 38H11z"/><path d="M24 26.5 30 35H18z" fill="currentColor"/></svg>',
+ "phone": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 3.5h3.6l1.7 4.4-2.2 1.6a12.5 12.5 0 0 0 6.4 6.4l1.6-2.2 4.4 1.7V19a1.9 1.9 0 0 1-2 1.9A16.4 16.4 0 0 1 3.1 5.5 1.9 1.9 0 0 1 5 3.5z"/></svg>',
  "star": '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z"/></svg>',
  "route": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L3 10.5l7.5 3L13.5 21z"/></svg>',
  "person": '<svg viewBox="0 0 120 100" fill="currentColor" aria-hidden="true"><circle cx="60" cy="34" r="22"/><path d="M14 100c0-26 20-42 46-42s46 16 46 42z"/></svg>',
@@ -189,9 +198,15 @@ def head(title, desc, path, og_img="hero-river", schema="", preload="", extra=""
 {schema}
 </head>"""
 
-def header(active):
+def header(active, path=""):
     links = "".join(f'<a href="{u}"' + (' aria-current="page"' if active == u else "") + f">{n}</a>" for n, u in NAV)
-    mm = "".join(f'<a class="mm-link" href="{u}"><span>0{i+1}</span>{n}</a>' for i, (n, u) in enumerate(NAV))
+    cur = lambda u: ' aria-current="page"' if active == u else ""
+    # one-line names, so the text doesn't cover the people in the photos
+    tile_names = {"white-water-rafting-kitulgala": "Rafting", "waterfall-abseiling-sri-lanka": "Abseiling", "kitulgala-adventures": "More trips"}
+    # photos use data-src: main.js loads them the first time the menu opens
+    tiles = "".join(f'<li><a class="mm-tile" href="{cat_url(c)}"{' aria-current="true"' if path.startswith(cat_url(c)) else ""}><img data-src="/assets/img/{menu_thumb(c["image"])}" alt="" width="480" height="360"><span class="mm-tile__text"><b>{e(tile_names.get(c["slug"], c["name"]))}</b><small>{len(acts_in(c["slug"]))} trips</small></span></a></li>' for c in CATS)
+    names = {"Activities": "All activities", "Guides": "Meet the guides", "About": "About & location"}
+    rows = "".join(f'<li><a class="mm-row" href="{u}"{cur(u)}><span>{e(names.get(n, n))}</span>{I["next"]}</a></li>' for n, u in NAV)
     return f"""<body>
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="nav">
@@ -202,7 +217,17 @@ def header(active):
     <button class="nav__burger" aria-label="Menu" aria-expanded="false" aria-controls="mobile-menu"><span></span></button>
   </div>
 </header>
-<div class="mobile-menu" id="mobile-menu" aria-hidden="true">{mm}{book_btn("Book on WhatsApp", cls="btn btn--wa btn--lg")}</div>
+<div class="mobile-menu" id="mobile-menu" role="dialog" aria-modal="true" aria-label="Menu" aria-hidden="true" inert>
+  <nav class="mm-scroll" aria-label="Mobile">
+    <p class="mm-label" id="mm-trips">Choose your adventure</p>
+    <ul class="mm-tiles" aria-labelledby="mm-trips">{tiles}</ul>
+    <ul class="mm-rows">{rows}</ul>
+  </nav>
+  <div class="mm-foot">
+    <a class="mm-rating" href="/about/#reviews"><b>{G['rating']:.1f}</b>{stars(G['rating'])}<span>{G['reviewCount']:,} Google reviews</span></a>
+    <div class="mm-actions">{book_btn("Book on WhatsApp", cls="btn btn--wa btn--lg", arrow=False)}<a class="mm-icon" href="tel:+{site['whatsapp']}" aria-label="Call us">{I['phone']}</a><a class="mm-icon" href="{e(DIRECTIONS_URL)}" target="_blank" rel="noopener" aria-label="Get directions">{I['pin']}</a></div>
+  </div>
+</div>
 """
 
 def footer():
@@ -279,7 +304,7 @@ def page(path, title, desc, body, active, og_img="hero-river", schema="", preloa
     pre = ""
     if preload_img and preload_img in DIMS:
         pre = f'<link rel="preload" as="image" href="/assets/img/{preload_img}-1600.webp" imagesrcset="/assets/img/{preload_img}-800.webp 800w, /assets/img/{preload_img}-1600.webp 1600w" imagesizes="100vw">\n'
-    doc = head(title, desc, path, og_img, schema, pre, extra) + "\n" + header(active) + '<main id="main">' + body + "</main>" + footer()
+    doc = head(title, desc, path, og_img, schema, pre, extra) + "\n" + header(active, path) + '<main id="main">' + body + "</main>" + footer()
     target = OUT / path.strip("/") / "index.html" if path != "/404" else OUT / "404.html"
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(doc, encoding="utf-8")

@@ -89,12 +89,29 @@ function onScrollNav() {
   lastY = y;
 }
 addEventListener("scroll", onScrollNav, { passive: true }); onScrollNav();
-$(".nav__burger")?.addEventListener("click", (e) => {
-  const open = document.body.classList.toggle("menu-open");
-  e.currentTarget.setAttribute("aria-expanded", open);
-  $(".mobile-menu").setAttribute("aria-hidden", !open);
-});
-$$(".mobile-menu a").forEach((a) => a.addEventListener("click", () => document.body.classList.remove("menu-open")));
+const burger = $(".nav__burger"), menu = $(".mobile-menu");
+if (burger && menu) {
+  const isOpen = () => document.body.classList.contains("menu-open");
+  const setMenu = (open) => {
+    if (open === isOpen()) return;
+    document.body.classList.toggle("menu-open", open);
+    burger.setAttribute("aria-expanded", open);
+    burger.setAttribute("aria-label", open ? "Close menu" : "Menu");
+    menu.setAttribute("aria-hidden", !open); menu.inert = !open;
+    if (open) $$("img[data-src]", menu).forEach((im) => { im.onload = () => im.classList.add("is-loaded"); im.src = im.dataset.src; im.removeAttribute("data-src"); });
+  };
+  burger.addEventListener("click", () => setMenu(!isOpen()));
+  $$("a", menu).forEach((a) => a.addEventListener("click", () => setMenu(false)));
+  document.addEventListener("keydown", (e) => {
+    if (!isOpen()) return;
+    if (e.key === "Escape") { setMenu(false); burger.focus(); }
+    if (e.key === "Tab") { // keep focus on the close button and the menu
+      const f = [burger, ...$$("a[href]", menu)], i = f.indexOf(document.activeElement);
+      e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+    }
+  });
+  matchMedia("(min-width: 1000px)").addEventListener("change", (e) => e.matches && setMenu(false));
+}
 
 /* ---------------------------------------------------- Split headings */
 $$("[data-split]").forEach((el) => {
