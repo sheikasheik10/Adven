@@ -434,6 +434,9 @@ def booking_block():
 # =================================================================== PAGES
 def build_home():
     hv = site["heroVideos"][site["heroVideo"]]
+    poster = f"{hv['poster']}-1600.webp"
+    poster += "?v=" + asset_v("img/" + poster)
+    vid = {k: f"{hv[k]}?v={asset_v('video/' + hv[k])}" for k in ("phone", "desktop")}
     names = [a["name"] for a in ACTS]
     cards = "".join(card(a, i) for i, a in enumerate(ACTS))
     hero_book = book_btn("Book on WhatsApp", cls="btn btn--wa btn--lg btn--magnet")
@@ -445,8 +448,8 @@ def build_home():
     body = f"""
 <section class="vhero" aria-label="White water rafting in Kitulgala">
   <div class="vhero__media">
-    <video class="vhero__video" autoplay muted loop playsinline preload="metadata" poster="/assets/img/{hv['poster']}-1600.webp" aria-hidden="true"
-      data-src-sm="/assets/video/{hv['phone']}" data-src-lg="/assets/video/{hv['desktop']}"></video>
+    <video class="vhero__video" autoplay muted loop playsinline preload="metadata" poster="/assets/img/{poster}" aria-hidden="true"
+      data-src-sm="/assets/video/{vid['phone']}" data-src-lg="/assets/video/{vid['desktop']}"></video>
   </div>
   <div class="vhero__shade"></div>
   <div class="container vhero__inner">
@@ -506,7 +509,7 @@ def build_home():
                 faq_schema(faqs[:6]))
     page("/", "Canyoning Sri Lanka | White Water Rafting, Canyoning & Abseiling in Kitulgala",
          "White water rafting, canyoning, waterfall abseiling and jungle trekking in Kitulgala, Sri Lanka. Book in one tap on WhatsApp.",
-         body, "/", schema=schema, extra=f'<link rel="preload" as="image" href="/assets/img/{hv["poster"]}-1600.webp" fetchpriority="high">')
+         body, "/", schema=schema, extra=f'<link rel="preload" as="image" href="/assets/img/{poster}" fetchpriority="high">')
 
 def build_activities():
     tiles = ""
