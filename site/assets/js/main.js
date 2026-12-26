@@ -275,5 +275,39 @@ if (vhero) {
   }, { passive: true });
 }
 
+/* ------------------------------------------------- Live Google reviews */
+// The page ships with a saved copy. Live data replaces it when the section comes near the screen.
+const rv = $("[data-reviews]");
+if (rv) {
+  const make = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
+  const link = (n, url) => { if (/^https:\/\//.test(url || "")) { n.href = url; n.target = "_blank"; n.rel = "noopener"; } return n; };
+  const starRow = (n) => { const s = $(".stars", rv).cloneNode(true); s.setAttribute("aria-label", `${n} out of 5 stars`); $$("i", s).forEach((el, i) => el.classList.toggle("on", i < Math.round(n))); return s; };
+  const card = (r) => {
+    const a = make("article", "review"), by = make("p", "review__by"), who = make("span");
+    if (/^https:\/\//.test(r.photo || "")) { const im = make("img"); im.alt = ""; im.loading = "lazy"; im.referrerPolicy = "no-referrer"; im.src = r.photo; by.append(im); }
+    const name = make("b"); name.append(link(make("a", "", r.author), r.authorUrl)); who.append(name, r.when); by.append(who);
+    a.append(starRow(r.rating), make("blockquote", "", r.text));
+    if (r.text.length > 260) a.classList.add("is-long");
+    if (r.url) a.append(link(make("a", "review__more", "Read on Google Maps"), r.url));
+    a.append(by); return a;
+  };
+  const load = async () => {
+    try {
+      const res = await fetch("/api/reviews", { headers: { Accept: "application/json" } });
+      const d = res.ok ? await res.json() : {};
+      if (!d.live) return;
+      $("[data-g-rating]", rv).textContent = d.rating.toFixed(1);
+      $("[data-g-count]", rv).textContent = d.count.toLocaleString("en");
+      $(".rating .stars", rv).replaceWith(starRow(d.rating));
+      if (d.url) $("[data-g-link]", rv).href = d.url;
+      const list = d.reviews.filter((r) => r.text);
+      if (list.length) $("[data-g-list]", rv).replaceChildren(...list.map(card));
+      $("[data-g-status]", rv).textContent = list.length ? "Live from Google · most relevant reviews" : "Live from Google";
+    } catch { /* keep the saved copy */ }
+  };
+  const rio = new IntersectionObserver((en) => { if (en[0].isIntersecting) { rio.disconnect(); load(); } }, { rootMargin: "300px 0px" });
+  rio.observe(rv);
+}
+
 /* ------------------------------------------------------------- Year */
 $$("[data-year]").forEach((el) => (el.textContent = new Date().getFullYear()));

@@ -11,17 +11,34 @@
   "email": "",
   "_email_TODO": "Leave empty for Option A (static hosting). Add info@canyoningsrilanka.com if Option B is chosen.",
 
-  "geo": { "lat": 6.9893, "lng": 80.4176 },
+  "geo": { "lat": 6.9976362, "lng": 80.4111587 },
+  "_geo_note": "Position of the business's pin on Google Maps.",
+
+  "google": {
+    "name": "Rafting Kitulgala Canyon Seekers (Pvt) Ltd",
+    "placeId": "ChIJ5RtnRrgL4zoRmZlMfZRrr54",
+    "featureId": "0x3ae30bb846671be5:0x9eaf6b947d4c9999",
+    "rating": 5.0,
+    "reviewCount": 133,
+    "asOf": "27 December 2026",
+    "_note": "Saved copy, shown until live reviews load from functions/api/reviews.js. See 'Live Google reviews' in README.md.",
+    "reviews": [
+      "Best service in kithulgala white waterrafting,canyoning abseling",
+      "Excellent place to experience rafting and canyonings. They are super helpful and very reasonable too.",
+      "… everyone in the group has an amazing time and make sure everyone is safe. You truly get an authentic, thrilling adventure with a top-notch service. Highly recommended!"
+    ]
+  },
   "address": {
     "locality": "Kitulgala",
+    "postalCode": "71720",
     "region": "Sabaragamuwa Province",
     "district": "Kegalle District",
     "country": "LK",
     "countryName": "Sri Lanka"
   },
-  "openingHours": "Mo-Su 07:00-18:00",
-  "openingHoursDisplay": "Every day · 7:00 am – 6:00 pm",
-  "_openingHours_TODO": "Confirm opening hours with the client.",
+  "openingHours": "Mo-Su 00:00-23:59",
+  "openingHoursDisplay": "Open 24 hours, every day",
+  "_openingHours_TODO": "Taken from the Google listing on 27 December 2026. Keep the two the same.",
 
   "social": [],
   "_social_TODO": "Add the business Facebook / Instagram / TripAdvisor URLs (business accounts only — never guides' personal accounts).",

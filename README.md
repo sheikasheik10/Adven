@@ -9,6 +9,7 @@ A static website for an adventure company in Kitulgala. The home page opens with
 | `site/` | **The website.** Deploy this folder. |
 | `build/content/*.json` | All text, activities, prices, guides and FAQs. Edit these files. |
 | `build/build.py` | Regenerates every page in `site/` from the content files. |
+| `functions/api/reviews.js` | Fetches live Google reviews (runs on Cloudflare only). |
 | `source-images/` | Full-size original photos. The build makes WebP versions from them. |
 | `source-video/` | Original full-quality hero video files (not uploaded). |
 | `Ref/` | Design references. |
@@ -49,6 +50,17 @@ Phones get the 720p file and desktops the 1080p file. The video pauses when scro
 ## Deploy (Option A: free)
 
 Cloudflare Pages or Netlify: connect the folder or repo, set the build output directory to `site`, and add the custom domain `canyoningsrilanka.com`. The `_headers` file sets caching and security headers automatically.
+
+## Live Google reviews
+
+The reviews section shows a saved copy (`google` in `build/content/site.json`) until a Google key is added. To make it live:
+
+1. In Google Cloud, create a project with billing and enable **Places API (New)**.
+2. Create an API key and restrict it to **Places API (New)**.
+3. Under that API's quotas, set a low daily limit for Place Details requests (e.g. 30 a day), so the monthly free allowance isn't exceeded.
+4. In Cloudflare: Pages project > Settings > Variables and Secrets > add a **Secret** named `GOOGLE_MAPS_API_KEY`, then redeploy.
+
+Never put the key in this repo. Google returns at most five reviews, picked by relevance, so a new review isn't guaranteed to appear. The rating and review count do update.
 
 ## SEO already built in
 

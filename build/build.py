@@ -8,7 +8,7 @@ Reads build/content/*.json and writes every HTML page, sitemap.xml, robots.txt,
 llms.txt and optimised WebP images into /site. /site is the folder you deploy
 (Cloudflare Pages / Netlify: set the output directory to "site").
 """
-import json, html, re, shutil, sys, datetime as dt
+import hashlib, json, html, re, shutil, sys, datetime as dt
 from pathlib import Path
 from urllib.parse import quote
 
@@ -34,6 +34,9 @@ e = lambda s: html.escape(str(s), quote=True)
 def act_url(a): return f"/{a['category']}/{a['slug']}/"
 def cat_url(c): return f"/{c['slug']}/"
 def acts_in(slug): return [a for a in ACTS if a["category"] == slug]
+def asset_v(p):
+    """Short content hash, so browsers fetch CSS/JS again when it changes."""
+    return hashlib.sha256((OUT / "assets" / p).read_bytes().replace(b"\r\n", b"\n")).hexdigest()[:8]
 def short(a): return a.get("short") or a["name"]
 
 # ----------------------------------------------------------------- images
@@ -89,6 +92,8 @@ I = {
  "prev": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>',
  "next": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
  "logo": '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true"><path d="M24 4.5 45 42H3z"/><path d="M24 15.5 37 38H11z"/><path d="M24 26.5 30 35H18z" fill="currentColor"/></svg>',
+ "star": '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z"/></svg>',
+ "route": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L3 10.5l7.5 3L13.5 21z"/></svg>',
  "person": '<svg viewBox="0 0 120 100" fill="currentColor" aria-hidden="true"><circle cx="60" cy="34" r="22"/><path d="M14 100c0-26 20-42 46-42s46 16 46 42z"/></svg>',
 }
 LOGO_PATHS = '<path d="M24 4.5 45 42H3z"/><path d="M24 15.5 37 38H11z"/><path d="M24 26.5 30 35H18z" fill="currentColor"/>'
@@ -119,9 +124,9 @@ def business_schema():
         "logo": f"{DOMAIN}/assets/favicon.svg",
         "image": [f"{DOMAIN}/assets/og/hero-river.jpg", f"{DOMAIN}/assets/og/rafting-5km.jpg"],
         "telephone": site["whatsappDisplay"],
-        "address": {"@type": "PostalAddress", "addressLocality": site["address"]["locality"], "addressRegion": site["address"]["region"], "addressCountry": site["address"]["country"]},
+        "address": {"@type": "PostalAddress", "addressLocality": site["address"]["locality"], "postalCode": site["address"]["postalCode"], "addressRegion": site["address"]["region"], "addressCountry": site["address"]["country"]},
         "geo": {"@type": "GeoCoordinates", "latitude": site["geo"]["lat"], "longitude": site["geo"]["lng"]},
-        "hasMap": f"https://www.google.com/maps?q={site['geo']['lat']},{site['geo']['lng']}",
+        "hasMap": MAPS_URL,
         "openingHours": site["openingHours"],
         "areaServed": ["Kitulgala", "Sri Lanka"],
         "touristType": ["Adventure travellers", "Families", "Backpackers", "Groups"],
@@ -179,7 +184,7 @@ def head(title, desc, path, og_img="hero-river", schema="", preload="", extra=""
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700;800&display=swap">
-<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="stylesheet" href="/assets/css/main.css?v={asset_v('css/main.css')}">
 {preload}{extra}
 {schema}
 </head>"""
@@ -220,6 +225,8 @@ def footer():
         <li><a href="/about/#location">Kitulgala, {e(site['address']['countryName'])}</a></li>
         <li><a href="https://wa.me/{site['whatsapp']}" target="_blank" rel="noopener">WhatsApp {e(site['whatsappDisplay'])}</a></li>
         {email}
+        <li><a href="{e(MAPS_URL)}" target="_blank" rel="noopener">Google Maps</a></li>
+        <li><a href="/about/#reviews">Google reviews</a></li>
         <li><a href="/about/#faq">FAQs &amp; safety</a></li>
         <li><a href="/guides/">Meet the guides</a></li>
       </ul></div>
@@ -263,7 +270,7 @@ def footer():
 </div>
 
 <script>window.CSL={json.dumps({"wa": site["whatsapp"], "domain": HOST})};</script>
-<script type="module" src="/assets/js/main.js"></script>
+<script type="module" src="/assets/js/main.js?v={asset_v('js/main.js')}"></script>
 </body>
 </html>
 """
@@ -356,24 +363,29 @@ def gallery_items(cls="gallery__item", group="g"):
         out.append(f'<a class="{cls}" href="/assets/img/{name}-1600.webp" data-lightbox="{group}" data-caption="{e(cap)}" data-cursor="Open"><figure style="margin:0">{img(name, cap, sizes="(max-width: 900px) 50vw, 25vw")}<figcaption>{e(cap)}</figcaption></figure></a>')
     return "".join(out)
 
-MAP_SVG = """<svg viewBox="0 0 400 420" role="img" aria-label="Map showing Kitulgala between Colombo, Kandy and Nuwara Eliya">
-  <defs><radialGradient id="mg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#e8b04a" stop-opacity=".45"/><stop offset="1" stop-color="#e8b04a" stop-opacity="0"/></radialGradient></defs>
-  <path d="M168 18c38 8 70 40 96 74 30 40 66 78 78 128 14 58-6 118-46 158-26 26-64 40-100 38-44-2-80-28-104-64-22-34-30-74-40-112-10-40-24-80-14-120 12-50 62-110 130-102z" fill="#173336" stroke="rgba(255,255,255,.12)" stroke-width="1.5"/>
-  <path d="M20 250 C 90 240, 120 210, 168 214 S 230 196, 262 168" fill="none" stroke="#3cc0c8" stroke-opacity=".35" stroke-width="3"/>
-  <g font-family="Inter, sans-serif" font-size="12" fill="#a3b5b2">
-    <path class="route" d="M74 262 L 120 238 L 170 214" stroke="#e8b04a" stroke-width="2.5" fill="none"/>
-    <path class="route" d="M170 214 L 230 150" stroke="#e8b04a" stroke-width="2" fill="none" opacity=".6"/>
-    <path class="route" d="M170 214 L 252 236" stroke="#e8b04a" stroke-width="2" fill="none" opacity=".6"/>
-    <circle cx="74" cy="262" r="5" fill="#eef4f2"/><text x="30" y="288">Colombo · 87 km</text>
-    <circle cx="230" cy="150" r="5" fill="#eef4f2"/><text x="240" y="146">Kandy · 60 km</text>
-    <circle cx="252" cy="236" r="5" fill="#eef4f2"/><text x="262" y="240">Nuwara Eliya</text>
-    <circle cx="215" cy="238" r="3.5" fill="#a3b5b2"/><text x="196" y="262" font-size="11">Hatton</text>
-  </g>
-  <circle cx="170" cy="214" r="46" fill="url(#mg)"/>
-  <g class="map-pin"><path d="M170 214c0 0-16-15-16-27a16 16 0 1 1 32 0c0 12-16 27-16 27z" fill="#e8b04a"/><circle cx="170" cy="187" r="6" fill="#0a1113"/></g>
-  <text x="170" y="236" text-anchor="middle" font-family="Poppins, sans-serif" font-weight="700" font-size="15" fill="#eef4f2">Kitulgala</text>
-  <text x="300" y="400" font-family="Inter" font-size="10" fill="#6f8582" letter-spacing="2">SRI LANKA</text>
-</svg>"""
+G = site["google"]
+_q = quote(G["name"])
+MAPS_URL = f"https://www.google.com/maps/search/?api=1&query={_q}&query_place_id={G['placeId']}"
+DIRECTIONS_URL = f"https://www.google.com/maps/dir/?api=1&destination={_q}&destination_place_id={G['placeId']}"
+REVIEW_URL = f"https://search.google.com/local/writereview?placeid={G['placeId']}"
+MAP_EMBED = (f"https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d7920!2d{site['geo']['lng']}!3d{site['geo']['lat']}!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1"
+             f"!3m3!1m2!1s{quote(G['featureId'], safe='')}!2s{_q}!5e0!3m2!1sen!2slk")
+
+def stars(n):
+    return f'<span class="stars" role="img" aria-label="{n:g} out of 5 stars">' + "".join(f'<i class="{"on" if i < round(n) else ""}">{I["star"]}</i>' for i in range(5)) + "</span>"
+
+def reviews_block():
+    """Google rating and reviews. main.js swaps the saved copy for live data from /api/reviews."""
+    cards = "".join(f'<article class="review" data-reveal style="--d:{i*0.08:.2f}s">{stars(5)}<blockquote>{e(r)}</blockquote><p class="review__by"><b>Google review</b></p></article>' for i, r in enumerate(G["reviews"]))
+    return f"""<section class="section" id="reviews" data-reviews><div class="container">
+  <div class="section-head section-head--split">
+    <div><span class="kicker">Google reviews</span><h2 class="h-xl" data-split>Loved by our <span class="gold">guests.</span></h2></div>
+    <div class="rating" data-reveal><b data-g-rating>{G['rating']:.1f}</b><div>{stars(G['rating'])}<span><span data-g-count>{G['reviewCount']:,}</span> reviews on <span translate="no">Google Maps</span></span><small data-g-status>As of {e(G['asOf'])}</small></div></div>
+  </div>
+  <div class="reviews" data-g-list>{cards}</div>
+  <div class="row-actions mt-2" data-reveal><a class="btn" target="_blank" rel="noopener" href="{e(MAPS_URL)}" data-g-link><span>Read all reviews</span>{I['arrow']}</a><a class="btn btn--ghost" target="_blank" rel="noopener" href="{e(REVIEW_URL)}">{I['star']}<span>Write a review</span></a></div>
+</div></section>"""
+
 
 def location_block():
     dist = "".join(f'<li><b>{e(d["from"])}</b><span>{e(d["km"])} km · {e(d["time"])}</span><small>{e(d["route"])}</small></li>' for d in site["distances"])
@@ -382,10 +394,15 @@ def location_block():
     <span class="kicker">Location</span>
     <h2 class="h-xl" data-split>Find us in <span class="gold">Kitulgala.</span></h2>
     <p class="lead mt-2" data-reveal>Kitulgala is a rainforest village on the Kelani River, on the A7 road between Colombo and Hatton. It's an easy day trip from Colombo or a stop on the way to the hill country, Nuwara Eliya and Adam's Peak.</p>
+    <ul class="place" data-reveal>
+      <li>{I['pin']}<div><b>{e(G['name'])}</b><span>Our name on Google Maps · {e(site['address']['locality'])} {e(site['address']['postalCode'])}, {e(site['address']['countryName'])}</span></div></li>
+      <li>{I['clock']}<div><b>{e(site['openingHoursDisplay'])}</b><span>Message us any time on WhatsApp</span></div></li>
+      <li>{I['wa']}<div><b><a href="tel:+{site['whatsapp']}">{e(site['whatsappDisplay'])}</a></b><span>Call or WhatsApp</span></div></li>
+    </ul>
     <ul class="distances" data-reveal>{dist}</ul>
-    <div class="row-actions mt-2" data-reveal>{book_btn("Ask about pickup", "Transport / pickup", cls="btn btn--wa")}<a class="btn btn--ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query={site['geo']['lat']},{site['geo']['lng']}">{I['pin']}<span>Open in Google Maps</span></a></div>
+    <div class="row-actions mt-2" data-reveal>{book_btn("Ask about pickup", "Transport / pickup", cls="btn btn--wa")}<a class="btn btn--ghost" target="_blank" rel="noopener" href="{e(DIRECTIONS_URL)}">{I['route']}<span>Get directions</span></a></div>
   </div>
-  <div class="map-card" data-reveal="scale">{MAP_SVG}</div>
+  <div class="map-card" data-reveal="scale"><iframe src="{e(MAP_EMBED)}" title="Google map showing {e(G['name'])} in Kitulgala" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
 </div></div></section>"""
 
 WHY = ["Most local and tourist customers already use WhatsApp", "Every booking reaches one business number", "You know exactly which activity and date they want", "No booking software or payment fees"]
@@ -478,6 +495,7 @@ def build_home():
   <div class="strip" data-reveal>{gallery_items()}</div>
 </section>
 
+{reviews_block()}
 {location_block()}
 {faq_block(faqs[:6])}
 {cta_band()}
@@ -649,6 +667,7 @@ def build_about():
     <div class="panel" data-reveal style="--d:.1s"><h3>Conditions first</h3><ul class="ticks ticks--gold"><li>River and weather checked every morning</li><li>Trips moved or changed if water levels aren't safe</li><li>Minimum ages and fitness levels for each activity</li><li>Honest advice on which trip suits your group</li></ul></div>
   </div>
 </div></section>
+{reviews_block()}
 {location_block()}
 {faq_block(faqs)}
 {cta_band("kataran-ella")}"""
